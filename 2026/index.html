@@ -14,6 +14,7 @@
   --gold:#ffd27a; --text:#fff5f8; --muted:#e8c6d3; --card:rgba(255,255,255,.08);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
 html,body{height:100%}
 body{
   font-family:'Poppins',sans-serif;color:var(--text);
@@ -21,7 +22,7 @@ body{
   background-attachment:fixed;overflow-x:hidden;
 }
 .script{font-family:'Dancing Script',cursive}
-section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 16px;text-align:center;position:relative}
+section{height:100vh;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 16px;text-align:center;position:relative}
 .hidden{display:none!important}
 button.btn{
   margin-top:28px;padding:14px 34px;border:none;border-radius:999px;cursor:pointer;
@@ -79,8 +80,9 @@ button.btn:hover{transform:translateY(-3px) scale(1.03)}
 /* reasons */
 h2.title{font-size:clamp(2.2rem,7vw,3.4rem);color:var(--pink2);margin-bottom:8px}
 .sub{color:var(--muted);margin-bottom:30px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;max-width:900px;width:100%}
-.flip{perspective:900px;height:170px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:900px;width:100%}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr;gap:10px}.flip{height:104px!important}.front{font-size:1.9rem!important}.back{font-size:.78rem!important;padding:10px!important}.flip:last-child{grid-column:span 2}}
+.flip{perspective:900px;height:140px;cursor:pointer}
 .flip-inner{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
 .flip.open .flip-inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:18px;backface-visibility:hidden;border:1px solid rgba(255,255,255,.15)}
@@ -88,18 +90,17 @@ h2.title{font-size:clamp(2.2rem,7vw,3.4rem);color:var(--pink2);margin-bottom:8px
 .front small{display:block;font-size:.75rem;color:var(--muted);margin-top:6px}
 .back{background:linear-gradient(135deg,var(--pink),#8e2de2);transform:rotateY(180deg);font-size:.98rem;line-height:1.45}
 
-/* memories */
-.memories{display:flex;flex-direction:column;gap:22px;max-width:620px;width:100%}
-.mem{background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px;text-align:left;opacity:0;transform:translateY(30px);transition:.8s}
-.mem.show{opacity:1;transform:none}
-.mem img{width:100%;border-radius:12px;margin-bottom:12px;max-height:380px;object-fit:cover}
-.mem h3{color:var(--gold);font-weight:600;margin-bottom:6px}
-.mem p{color:var(--muted);font-size:.95rem}
-
+/* chat */
+.chat{display:flex;flex-direction:column;gap:12px;max-width:440px;width:100%}
+.msg{max-width:80%;padding:12px 16px;border-radius:18px;text-align:left;font-size:.98rem;opacity:0;transform:translateY(16px) scale(.96);transition:.5s}
+.msg.show{opacity:1;transform:none}
+.msg b{display:block;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;opacity:.75;margin-bottom:2px}
+.me{align-self:flex-end;background:linear-gradient(135deg,var(--pink),#c13584);border-bottom-right-radius:4px}
+.him{align-self:flex-start;background:rgba(255,255,255,.14);border-bottom-left-radius:4px}
 /* letter */
 .envelope{font-size:5rem;cursor:pointer;animation:bob 1.6s infinite;user-select:none}
 .letter{max-width:620px;width:100%;background:#fff8f0;color:#4a2c36;border-radius:16px;padding:32px 26px;text-align:left;
-  box-shadow:0 20px 60px rgba(0,0,0,.4);font-size:1.02rem;line-height:1.75;white-space:pre-wrap;min-height:200px}
+  box-shadow:0 20px 60px rgba(0,0,0,.4);font-size:.98rem;line-height:1.65;white-space:pre-wrap;max-height:68dvh;overflow-y:auto}
 .letter .sign{font-family:'Dancing Script',cursive;font-size:1.8rem;color:#c13584;text-align:right;margin-top:16px}
 .cursor{display:inline-block;width:2px;height:1.1em;background:#c13584;vertical-align:middle;animation:twinkle 1s infinite}
 
@@ -157,10 +158,10 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
     <div class="grid" id="grid"></div>
   </section>
 
-  <section id="memSec">
-    <h2 class="title script">Our little moments</h2>
-    <p class="sub">A few of my favourite memories with you</p>
-    <div class="memories" id="memList"></div>
+  <section id="usSec">
+    <h2 class="title script">Us, in a nutshell</h2>
+    <p class="sub">basically every day 😂</p>
+    <div class="chat" id="chat"></div>
   </section>
 
   <section id="letterSec">
@@ -201,30 +202,39 @@ const CONFIG = {
     ["🧸","And sometimes you're the kid 😂 — that's how we go on ❤️"]
   ],
 
-  // Photos: put images in the repo (e.g. photos/1.jpg) and write "photos/1.jpg". Leave "" for no photo.
-  memories: [
-    { img:"", title:"The day we met",   text:"I didn't know it yet, but my life was about to get a lot better." },
-    { img:"", title:"Our first trip",   text:"Getting lost together was the best part." },
-    { img:"", title:"Last birthday",    text:"One year later — still chaos, still us, and I love you even more." }
+  // Chat bubbles: "me" = you (right side), "him" = him (left side)
+  chat: [
+    ["me",  "Me",        "*creates chaos* 🌪️"],
+    ["him", "You",       "😤😤😤"],
+    ["me",  "Me",        "what?? I didn't do anything 🙈"],
+    ["him", "You",       "*stays angry for 5 minutes*"],
+    ["him", "Also you",  "*fixes the chaos anyway* 🛠️"],
+    ["me",  "Me",        "🥹❤️"],
+    ["him", "You",       "...okay come here 🤗"],
+    ["me",  "Me",        "and that's us. every. single. day."]
   ],
 
   letter:
-`My dearest,
+`Happy birthday to my favourite angry person 😤❤️
 
-Happy birthday to my favourite angry person 😤❤️
+Okay, let's be honest — I'm the chaos in this relationship. Every. Single. Day.
 
-I know I'm the one who brings the chaos — every single day. And somehow you handle all of it.
+And you? You get angry, you give me that look… and then you stay. Every time.
 
-Sometimes you're the mature one. Sometimes you're all patience. Sometimes you understand me better than I understand myself. Sometimes you're the best. And sometimes you're just a kid 😂
+Some days you're the mature one.
+Some days you're all patience.
+Some days you get me better than I get myself.
+And some days you're a full-on kid — honestly, those might be my favourite 😂
 
-That's us. That's how we go on — and I wouldn't change a thing.
+That's us. Not perfect, just ours.
 
-Thank you for staying through my chaos. I'm so proud of you, and I can't wait for many more years of us.
+So today, no chaos from my side (okay… maybe a little 🙈)
+Just a lot of love for you.
 
-Here's to you, today and always.`,
+Happy birthday ❤️`,
 
   finalTitle: "I love you, always ❤️",
-  finalMessage: "Now go check your phone… I might have one more surprise for you 😉",
+  finalMessage: "Thank you for handling all my chaos with so much love. Happy birthday — here's to many more years of us 🥂",
 
   music: "../public/music/Ve%20Haaniyaan.mp3"
 };
@@ -264,10 +274,10 @@ for(let i=0;i<CONFIG.candles;i++){$('candles').insertAdjacentHTML('beforeend','<
 CONFIG.reasons.forEach(([e,t],i)=>{$('grid').insertAdjacentHTML('beforeend',
   `<div class="flip"><div class="flip-inner"><div class="face front"><div>${e}<small>Reason #${i+1}</small></div></div><div class="face back">${t}</div></div></div>`)});
 document.querySelectorAll('.flip').forEach(f=>f.onclick=()=>{f.classList.toggle('open');heart()});
-CONFIG.memories.forEach(m=>{$('memList').insertAdjacentHTML('beforeend',
-  `<div class="mem">${m.img?`<img src="${m.img}" alt="">`:''}<h3>${m.title}</h3><p>${m.text}</p></div>`)});
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show')}),{threshold:.2});
-document.querySelectorAll('.mem').forEach(m=>io.observe(m));
+CONFIG.chat.forEach(([w,who,t])=>{$('chat').insertAdjacentHTML('beforeend',`<div class="msg ${w}"><b>${who}</b>${t}</div>`)});
+let chatDone=false;
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!chatDone){chatDone=true;
+  document.querySelectorAll('.msg').forEach((m,i)=>setTimeout(()=>m.classList.add('show'),400+i*900))}}),{threshold:.5}).observe($('usSec'));
 
 /* cake */
 let blown=false;
@@ -279,7 +289,7 @@ $('cake').onclick=()=>{if(blown)return;blown=true;
 let typed=false;
 $('env').onclick=()=>{if(typed)return;typed=true;$('env').classList.add('hidden');$('letter').classList.remove('hidden');
   const txt=CONFIG.letter,el=$('letterText');let i=0;
-  (function type(){if(i<=txt.length){el.textContent=txt.slice(0,i++);setTimeout(type,txt[i-2]==='\n'?180:28)}
+  (function type(){if(i<=txt.length){el.textContent=txt.slice(0,i++);$('letter').scrollTop=$('letter').scrollHeight;setTimeout(type,txt[i-2]==='\n'?180:28)}
    else{document.querySelector('.cursor').remove();$('letter').insertAdjacentHTML('beforeend',`<div class="sign">— Yours, ${CONFIG.from} ❤️</div>`)}})()};
 
 $('moreLove').onclick=()=>{confetti(200);for(let i=0;i<25;i++)setTimeout(heart,i*80)};
