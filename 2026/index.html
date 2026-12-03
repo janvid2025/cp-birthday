@@ -118,7 +118,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
 <div id="stars"></div>
 <canvas id="confetti"></canvas>
 <button id="music" class="hidden" title="Music">🎵</button>
-<audio id="song" loop></audio>
+<audio id="song" loop autoplay preload="auto"></audio>
 
 <!-- 1. COUNTDOWN -->
 <section id="lock">
@@ -130,7 +130,6 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:30}
     <div><span id="m">00</span><small>Minutes</small></div>
     <div><span id="s">00</span><small>Seconds</small></div>
   </div>
-  <button class="skip" id="skipBtn">preview (for me only 🤫)</button>
 </section>
 
 <!-- 2. MAIN -->
@@ -215,23 +214,23 @@ const CONFIG = {
   ],
 
   letter:
-`Happy birthday to my favourite angry person 😤❤️
+`My Chintan,
 
-Okay, let's be honest — I'm the chaos in this relationship. Every. Single. Day.
+Happy birthday to the person who turned my whole life into my favourite place to be ❤️
 
-And you? You get angry, you give me that look… and then you stay. Every time.
+Do you know what the scariest thing is? I can't even remember what my days felt like before you. Everything before you feels like a black-and-white movie… and then you walked in, and suddenly everything had colour.
 
-Some days you're the mature one.
-Some days you're all patience.
-Some days you get me better than I get myself.
-And some days you're a full-on kid — honestly, those might be my favourite 😂
+You're my first "good morning" thought and my last "I hope he's okay" thought. You're the person I want to tell everything to — the good news, the silly news, and the "nothing happened but I just wanted to talk to you" news.
 
-That's us. Not perfect, just ours.
+When the world gets too loud, you're my quiet. When I'm lost, you're my way back home. And when I look at you, I still get those stupid butterflies like it's the very first day 🦋
 
-So today, no chaos from my side (okay… maybe a little 🙈)
-Just a lot of love for you.
+I don't say it enough, but I'm so grateful that out of all the people in this world, I get to call you mine.
 
-Happy birthday ❤️`,
+So on your birthday, I'm wishing you everything — all the happiness, all the success, all the peace your heart deserves. But mostly, I'm wishing for us. More years, more memories, more fights that end in hugs, and a forever that's just you and me.
+
+You are my favourite person, my safest place, and my whole heart.
+
+Happy birthday, my love. Today, tomorrow, and every day after — I choose you 💍❤️`,
 
   finalTitle: "I love you, always ❤️",
   finalMessage: "Thank you for handling all my chaos with so much love. Happy birthday — here's to many more years of us 🥂",
@@ -290,20 +289,23 @@ let typed=false;
 $('env').onclick=()=>{if(typed)return;typed=true;$('env').classList.add('hidden');$('letter').classList.remove('hidden');
   const txt=CONFIG.letter,el=$('letterText');let i=0;
   (function type(){if(i<=txt.length){el.textContent=txt.slice(0,i++);$('letter').scrollTop=$('letter').scrollHeight;setTimeout(type,txt[i-2]==='\n'?180:28)}
-   else{document.querySelector('.cursor').remove();$('letter').insertAdjacentHTML('beforeend',`<div class="sign">— Yours, ${CONFIG.from} ❤️</div>`)}})()};
+   else{document.querySelector('.cursor').remove();$('letter').insertAdjacentHTML('beforeend',`<div class="sign">Yours, always & forever,<br>${CONFIG.from} ❤️</div>`)}})()};
 
 $('moreLove').onclick=()=>{confetti(200);for(let i=0;i<25;i++)setTimeout(heart,i*80)};
 
 /* music */
 if(CONFIG.music){$('song').src=CONFIG.music;$('music').classList.remove('hidden')}
 let playing=false;
-$('music').onclick=()=>{playing?$('song').pause():$('song').play();playing=!playing;$('music').textContent=playing?'🔊':'🎵'};
+function startMusic(){if(!CONFIG.music||playing)return;$('song').play().then(()=>{playing=true;$('music').textContent='🔊'}).catch(()=>{})}
+startMusic();
+['pointerdown','touchstart','keydown','scroll','wheel'].forEach(ev=>addEventListener(ev,startMusic,{passive:true}));
+$('music').onclick=e=>{e.stopPropagation();playing?$('song').pause():$('song').play();playing=!playing;$('music').textContent=playing?'🔊':'🎵'};
 
 /* countdown + unlock */
 const target=new Date(CONFIG.birthday).getTime();
 function unlock(){$('lock').classList.add('hidden');$('main').classList.remove('hidden');window.scrollTo(0,0);
   confetti(300);setInterval(heart,900);
-  if(CONFIG.music){$('song').play().then(()=>{playing=true;$('music').textContent='🔊'}).catch(()=>{})}}
+  startMusic()}
 function tick(){const d=target-Date.now();
   if(d<=0){clearInterval(t);ready();return}
   const p=n=>String(n).padStart(2,'0');
@@ -311,9 +313,8 @@ function tick(){const d=target-Date.now();
 const t=setInterval(tick,1000);tick();
 setInterval(()=>{if(!$('lock').classList.contains('hidden'))heart()},1500);
 function ready(){document.querySelector('#lock h1').textContent="It's time! 🎉";$('lockMsg').textContent="Tap to open your surprise";
-  document.querySelector('.timer').classList.add('hidden');$('skipBtn').classList.add('hidden');
+  document.querySelector('.timer').classList.add('hidden');
   if(!$('openBtn')){document.querySelector('#lock').insertAdjacentHTML('beforeend','<button class="btn" id="openBtn">Open your surprise 🎁</button>');$('openBtn').onclick=unlock}}
-$('skipBtn').onclick=unlock;
 if(location.hash==='#open'){clearInterval(t);ready()}
 </script>
 </body>
